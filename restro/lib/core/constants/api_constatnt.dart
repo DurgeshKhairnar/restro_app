@@ -1,0 +1,11 @@
+
+class ApiConstant{
+  static const baseUrl = 'http://localhost:3000/api';
+
+  static const signup = '/registerUser';
+  static const login = '/loginUser';
+  static const forgetPassword = '/resetPassword';
+
+  // products
+  static const getAllProducts = '/getAllProducts';
+}

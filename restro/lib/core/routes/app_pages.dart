@@ -1,0 +1,34 @@
+
+
+import 'package:get/get.dart';
+import 'package:restro/core/routes/app_routes.dart';
+import 'package:restro/features/auth/presentation/pages/forgetPassword.dart';
+import 'package:restro/features/auth/presentation/pages/signIn.dart';
+import 'package:restro/features/auth/presentation/pages/signup.dart';
+import 'package:restro/features/dashboard/presentation/pages/home.dart';
+import 'package:restro/features/inventory/products/presentation/pages/menu_screen.dart';
+
+class AppPages{
+  static final pages = [
+      GetPage(
+          name:Routes.signin,
+          page:() => SigninScreen()
+      ),
+       GetPage(
+          name:Routes.signup,
+          page:() => SignScreen()
+      ),
+      GetPage(
+          name:Routes.forgetPassword,
+          page:() => ForgotPasswordScreen()
+      ),
+      GetPage(
+        name: Routes.home,
+        page:() => HomeScreen()
+      ),
+      GetPage(
+        name: Routes.menu,
+        page:() => MenuScreen()
+      )
+  ];
+}

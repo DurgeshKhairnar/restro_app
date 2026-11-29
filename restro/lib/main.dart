@@ -1,0 +1,38 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restro/app.dart';
+import 'package:restro/core/network/dio_client.dart';
+import 'package:restro/core/routes/app_routes.dart';
+import 'package:restro/core/utils/token_storage.dart';
+import 'package:restro/features/auth/data/datasources/AuthDataSource.dart';
+import 'package:restro/features/auth/data/repository/authRepositry.dart';
+import 'package:restro/features/auth/presentation/bloc/forgetPassword/fp_bloc.dart';
+import 'package:restro/features/auth/presentation/bloc/signIn/signIn_bloc.dart';
+import 'package:restro/features/auth/presentation/bloc/signUp/auth_bloc.dart';
+import 'package:restro/features/inventory/products/data/datasource/product_datasource.dart';
+import 'package:restro/features/inventory/products/data/repository/products_respo.dart';
+import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
+import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
+
+void main() async{
+    WidgetsFlutterBinding.ensureInitialized();
+  final tokenStorage = TokenStorage();
+  final token = await tokenStorage.getAccessToken();
+  final dioClient = DioClient();
+  final authRepo = AuthRepository(AuthDataSource(dioClient),tokenStorage);
+  final productRepo = ProductRepository(ProductDataSource(dioClient));
+  
+
+  runApp(MultiBlocProvider(
+   providers:[
+      BlocProvider(create:(_) => SignInBloc(authRepo)),
+      BlocProvider(create:(_) => SignUpBloc(authRepo)),
+      BlocProvider(create:(_) => ForgetPasswordBloc(authRepo)),
+      BlocProvider(create:(_) => ProductBloc(productRepo)..add(LoadedProduct())),
+    ],
+    child: MyApp(initailRoutes: token != null ? Routes.home : Routes.signin),));  
+}
+
+
+
+
