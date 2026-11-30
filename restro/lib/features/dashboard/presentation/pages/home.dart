@@ -18,7 +18,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
+  final int _currentIndex = 0;
 
   // Sample data - replace with your bloc / API data.
   // final List<Map<String, String>> _recentOrders = const [

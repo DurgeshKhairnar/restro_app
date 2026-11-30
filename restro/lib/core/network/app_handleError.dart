@@ -3,37 +3,45 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:restro/core/network/app_exception.dart';
 
-AppException handleError(Object error){
-    
-    if(error is DioException){
-      log('${error.type}');
-        if(error.type == DioExceptionType.connectionTimeout || error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout){
-          return AppException('Request time Out,Pleses try again');
-        }
+AppException handleError(Object error) {
+  log('handleError original: $error');
 
-        if(error.type == DioExceptionType.connectionError){
-           return AppException('No internet connection');
-        }
+  if (error is AppException) return error;
 
-        if(error.response != null){
-
-          final data = error.response!.data;
-
-          if(data is Map && data['message'] != null){
-              return AppException(data['message'].toString());
-          }
-
-          if(error.response!.statusCode == 401){
-              return AppException('Wrong Password or UserName');
-          }
-
-           if (error.response!.statusCode == 500) {
-            return AppException('Server error. Try again later.');
-          }
-
-        }
-        return AppException('Somthing Went Wrong');
+  if (error is DioException) {
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout) {
+      return AppException('Request timed out. Please try again.');
     }
-return AppException('Somthing Went Wrong');
+
+    if (error.type == DioExceptionType.connectionError) {
+      return AppException('Cannot connect to server.');
+    }
+
+    final response = error.response;
+    if (response != null) {
+      final data = response.data;
+
+      if (data is Map) {
+        final msg = (data['message'] ?? data['error'] ?? data['msg'])?.toString();
+        if (msg != null && msg.trim().isNotEmpty) return AppException(msg);
+      }
+
+      switch (response.statusCode) {
+        case 400:
+          return AppException('Invalid data. Please check and try again.');
+        case 401:
+          return AppException('Session expired. Please login again.');
+        case 404:
+          return AppException('Not found.');
+        case 409:
+          return AppException('This item already exists.');
+        case 500:
+          return AppException('Server error. Try again later.');
+      }
+    }
+  }
+
+  return AppException('Something went wrong.');
 }

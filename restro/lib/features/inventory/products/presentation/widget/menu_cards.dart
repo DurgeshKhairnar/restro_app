@@ -108,7 +108,7 @@ Widget productCard({
                 Row(
                   children: [
                     Text(
-                      price,
+                      price.toString(),
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,

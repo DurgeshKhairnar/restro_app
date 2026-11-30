@@ -6,6 +6,7 @@ import 'package:restro/features/auth/presentation/pages/forgetPassword.dart';
 import 'package:restro/features/auth/presentation/pages/signIn.dart';
 import 'package:restro/features/auth/presentation/pages/signup.dart';
 import 'package:restro/features/dashboard/presentation/pages/home.dart';
+import 'package:restro/features/inventory/products/presentation/pages/add_productscreen.dart';
 import 'package:restro/features/inventory/products/presentation/pages/menu_screen.dart';
 
 class AppPages{
@@ -29,6 +30,10 @@ class AppPages{
       GetPage(
         name: Routes.menu,
         page:() => MenuScreen()
+      ),
+      GetPage(
+        name: Routes.addProductScreen,
+        page:() => AddProductScreen()
       )
   ];
 }

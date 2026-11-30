@@ -1,5 +1,6 @@
 
 
+
 import 'dart:developer';
 
 import 'package:dio/dio.dart';
@@ -15,12 +16,26 @@ class ProductBloc extends Bloc<ProductEvent,ProductState>{
           try{
             emit(ProductLoading());
             final product = await _repo.getProduct();
-            // log('$product');
             emit(ProductSuccess(product));
           } on DioException catch(e){
              emit(ProductFailure(e.message!));
           }catch (e){
             emit(ProductFailure('somthing went wrong'));
+          }
+        });
+
+        on<AddProduct>((event,emit)async{
+           try{
+            emit(ProductLoading());
+            await _repo.addProduct(product:event.product);
+             emit(ProductAdded());
+             add(LoadedProduct());  
+          } on DioException catch(e){
+             emit(ProductFailure(e.message!));
+             add(LoadedProduct());  
+          }catch (e){
+             log('add product error: $e');
+            emit(ProductFailure(e.toString()));
           }
         });
     }

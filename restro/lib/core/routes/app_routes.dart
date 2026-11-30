@@ -7,5 +7,6 @@ class Routes{
   // pages
   static const home = '/home';
   static const menu = '/menu';
+  static const addProductScreen = '/addProductscreen';
 
 }

@@ -1,9 +1,12 @@
+
 import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 import 'package:restro/core/constants/app_colors.dart';
 import 'package:restro/core/constants/app_snackBar.dart';
+import 'package:restro/core/routes/app_routes.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_state.dart';
@@ -101,7 +104,10 @@ class _MenuScreenState extends State<MenuScreen>
 
   void _onAddPressed() {
     if (_tabController.index == 0) {
-      // TODO: Open the Add Product screen.
+        Get.toNamed(Routes.addProductScreen);
+        if (mounted) {
+             context.read<ProductBloc>().add(LoadedProduct());
+         }
     } else {
       // TODO: Open the Add Category bottom sheet.
     }
@@ -180,7 +186,7 @@ class _MenuScreenState extends State<MenuScreen>
   
     if(state is ProductSuccess){
       final products = state.products;
-      
+
       return Column(
       children: [
         const SizedBox(height: 12),
@@ -206,10 +212,10 @@ class _MenuScreenState extends State<MenuScreen>
                     final product = products[index];
                     
                     return productCard(
-                      image:product['productImage'],
-                      name: product['productName'],
-                      category: product['categoryName'],
-                      price: product['price'],
+                      image:product.productImage,
+                      name: product.productName,
+                      category: product.categoryName,
+                      price: product.price,
                       isAvailable: true,
                       onEdit: () {},
                     );
