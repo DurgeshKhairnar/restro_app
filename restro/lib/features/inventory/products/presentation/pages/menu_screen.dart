@@ -1,5 +1,4 @@
 
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:restro/core/constants/app_colors.dart';
 import 'package:restro/core/constants/app_snackBar.dart';
 import 'package:restro/core/routes/app_routes.dart';
+import 'package:restro/features/inventory/products/data/model/product_model.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_state.dart';
@@ -105,12 +105,24 @@ class _MenuScreenState extends State<MenuScreen>
   void _onAddPressed() {
     if (_tabController.index == 0) {
         Get.toNamed(Routes.addProductScreen);
-        if (mounted) {
-             context.read<ProductBloc>().add(LoadedProduct());
-         }
+        // if (mounted) {
+        //     //  context.read<ProductBloc>().add(LoadedProduct());
+        //  }
     } else {
       // TODO: Open the Add Category bottom sheet.
     }
+  }
+
+  void deleteProduct(String id){
+    context.read<ProductBloc>().add(
+      DeleteProduct(id),
+    );
+  }
+
+  void editProduct(Product product){
+    Get.toNamed(Routes.addProductScreen,
+    arguments: product
+    );
   }
 
   @override
@@ -137,6 +149,12 @@ class _MenuScreenState extends State<MenuScreen>
             listener: (context, state) {
                 if(state is ProductFailure){
                     AppSnackBar.error(state.message);
+                }
+                if(state is ProductDelete){
+                    AppSnackBar.success('Product Deleted');
+                }
+                 if(state is ProductUpdate){
+                    AppSnackBar.success('Product Updated');
                 }
             },
             builder: (context, state) {
@@ -182,7 +200,6 @@ class _MenuScreenState extends State<MenuScreen>
       return Center(child : CircularProgressIndicator(color: AppColors.orange));
     }
 
-    
   
     if(state is ProductSuccess){
       final products = state.products;
@@ -217,7 +234,8 @@ class _MenuScreenState extends State<MenuScreen>
                       category: product.categoryName,
                       price: product.price,
                       isAvailable: true,
-                      onEdit: () {},
+                      onEdit:() => editProduct(product),
+                      onDelete:() => deleteProduct(product.id!),
                     );
                   },
                 ),

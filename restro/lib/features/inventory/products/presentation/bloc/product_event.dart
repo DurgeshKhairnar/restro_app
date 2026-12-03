@@ -20,3 +20,20 @@ class AddProduct extends ProductEvent{
     @override
   List<Object> get props => [product];
 }
+
+class DeleteProduct extends ProductEvent{
+  final String id;
+  const DeleteProduct(this.id);
+
+    @override
+  List<Object> get props => [id];
+}
+
+class UpdateProduct extends ProductEvent{
+  final String id;
+  final Product product;
+  const UpdateProduct(this.id,this.product);
+
+    @override
+  List<Object> get props => [id,product];
+}

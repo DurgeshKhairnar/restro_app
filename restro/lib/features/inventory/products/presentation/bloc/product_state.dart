@@ -30,6 +30,20 @@ class ProductAdded extends ProductState {
   List<Object> get props => [];
 }
 
+class ProductDelete extends ProductState {
+  const ProductDelete();
+
+  @override
+  List<Object> get props => [];
+}
+
+class ProductUpdate extends ProductState {
+  const ProductUpdate();
+
+  @override
+  List<Object> get props => [];
+}
+
 class  ProductFailure extends ProductState{
   final String message;
   const ProductFailure(this.message);

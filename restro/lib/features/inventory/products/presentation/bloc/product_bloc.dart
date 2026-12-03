@@ -38,5 +38,35 @@ class ProductBloc extends Bloc<ProductEvent,ProductState>{
             emit(ProductFailure(e.toString()));
           }
         });
+
+          on<DeleteProduct>((event,emit)async{
+           try{
+            emit(ProductLoading());
+            await _repo.deleteProduct(id:event.id);
+             emit(ProductDelete());
+             add(LoadedProduct());  
+          } on DioException catch(e){
+             emit(ProductFailure(e.message!));
+             add(LoadedProduct());  
+          }catch (e){
+             log('delete product error: $e');
+            emit(ProductFailure(e.toString()));
+          }
+        });
+
+          on<UpdateProduct>((event,emit)async{
+           try{
+            emit(ProductLoading());
+            await _repo.updateProduct(id:event.id,product:event.product);
+             emit(ProductUpdate());
+             add(LoadedProduct());  
+          } on DioException catch(e){
+             emit(ProductFailure(e.message!));
+             add(LoadedProduct());  
+          }catch (e){
+             log('Update product error: $e');
+            emit(ProductFailure(e.toString()));
+          }
+        });
     }
 }

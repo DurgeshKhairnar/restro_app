@@ -26,5 +26,21 @@ class ProductRepository{
      throw handleError(e);
     }
   }
+
+   Future<void> deleteProduct({required String id})async{
+    try{
+     await _datasource.deleteProduct(id:id);
+    }catch (e){
+     throw handleError(e);
+    }
+  }
+
+   Future<void> updateProduct({required String id,required Product product})async{
+    try{
+     await _datasource.updateProduct(id:id,data:product);
+    }catch (e){
+     throw handleError(e);
+    }
+  }
   
 }

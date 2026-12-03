@@ -22,5 +22,11 @@ class DioClient{
   => dio.post(path,data:data,options:options);
 
   Future<Response> get(String path) => dio.get(path);
+  
+  Future<Response> delete({required String path}) 
+  => dio.delete(path);
+
+    Future<Response> put({required String path,required dynamic data}) 
+  => dio.put(path,data:data);
 
 }

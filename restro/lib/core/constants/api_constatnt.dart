@@ -9,4 +9,7 @@ class ApiConstant{
   // products
   static const getAllProducts = '/getAllProducts';
   static const addProduct = '/addProducts';
+  static const editProduct = '/updateProduct/';
+  static const deleteProduct = '/deleteProduct/';
+
 }

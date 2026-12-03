@@ -39,6 +39,18 @@ Widget _editButton({required String tooltip, VoidCallback? onPressed}) {
   );
 }
 
+Widget _deleteButton({required String tooltip, VoidCallback? onPressed}) {
+  return IconButton(
+    onPressed: onPressed,
+    tooltip: tooltip,
+    style: IconButton.styleFrom(
+      backgroundColor: const Color(0xFFFFF3E6),
+      fixedSize: const Size(44, 44),
+    ),
+    icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+  );
+}
+
 /// Green "Available" / red "Sold out" pill.
 Widget availabilityBadge(bool isAvailable) {
   return Container(
@@ -67,6 +79,7 @@ Widget productCard({
   required bool isAvailable,
   // required IconData icon,
   VoidCallback? onEdit,
+  VoidCallback? onDelete,
   VoidCallback? onTap,
 }) {
   return InkWell(
@@ -123,6 +136,7 @@ Widget productCard({
             ),
           ),
           _editButton(tooltip: 'Edit $name', onPressed: onEdit),
+          _deleteButton(tooltip: 'Delete $name', onPressed: onDelete)
         ],
       ),
     ),

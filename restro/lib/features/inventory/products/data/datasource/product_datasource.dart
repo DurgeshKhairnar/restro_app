@@ -35,4 +35,30 @@ class ProductDataSource{
   throw AppException('Add product failed. Please try again.');
 }
 
+ Future<void> deleteProduct({required String id}) async {
+  final response = await _client.delete(
+   path:'${ApiConstant.deleteProduct}$id',
+  );
+
+  if (response.statusCode == 200 || response.statusCode == 204) {
+    return;
+  }
+
+  throw AppException('Delete product failed. Please try again.');
+}
+
+ Future<void> updateProduct({required String id,required Product data}) async {
+  final response = await _client.put(
+   path:'${ApiConstant.editProduct}$id',
+   data:data
+  );
+
+  if (response.statusCode == 200 || response.statusCode == 201) {
+    return;
+  }
+
+  throw AppException('Update product failed. Please try again.');
+}
+
+
 }

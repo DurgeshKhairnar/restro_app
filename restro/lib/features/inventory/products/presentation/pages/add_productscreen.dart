@@ -1,5 +1,8 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get.dart';
 import 'package:restro/core/constants/app_colors.dart';
 import 'package:restro/core/constants/app_snackBar.dart';
 import 'package:restro/core/widgets/textFiled.dart';
@@ -27,6 +30,15 @@ class _AddProductScreenState extends State<AddProductScreen> {
   // Replace with categories loaded from your API / bloc.
   final _categories = const ["Main Course","veg"];
   String? _category;
+
+ final Product? product = Get.arguments as Product?;
+
+  void fillToUpdate(){
+    _imageController.text = product!.productImage;
+    _nameController.text = product!.productName;
+    _priceController.text = product!.price;
+  }
+
 
   @override
   void dispose() {
@@ -61,9 +73,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
     }
 
     // TODO: send your bloc event here, for example:
-    context.read<ProductBloc>().add(AddProduct(
+   if(product != null){
+        log('category = $_category');
+       context.read<ProductBloc>().add(UpdateProduct(
+        product!.id!,
         Product(productImage: image, productName:name, categoryName: _category!, price: price.toString())
       ));
+   }else {
+       context.read<ProductBloc>().add(AddProduct(
+        Product(productImage: image, productName:name, categoryName: _category!, price: price.toString())
+      ));
+   }
   }
 
   @override
@@ -89,6 +109,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
   }
 
   Widget _formCard() {
+    if(product != null){
+      fillToUpdate();
+    }
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -146,7 +169,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
           BlocConsumer<ProductBloc,ProductState>(
             builder: (context,state){
               final loaded = state is ProductLoading;
-              return AddProductButton(onPressed: _submit,isLoading:loaded);
+              return AddProductButton(
+                text:product != null ? 'Update Product':'Add Product',
+                onPressed: _submit,isLoading:loaded);
             },
             listener: (BuildContext context, ProductState state) {
               if (state is ProductAdded) {

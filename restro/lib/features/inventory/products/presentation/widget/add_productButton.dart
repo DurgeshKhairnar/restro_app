@@ -3,11 +3,13 @@ import 'package:restro/core/constants/app_colors.dart';
 
 class AddProductButton extends StatelessWidget {
   final VoidCallback? onPressed;
+  final String text;
   final bool isLoading;
 
   const AddProductButton({
     super.key,
     required this.onPressed,
+    required this.text,
     this.isLoading = false,
   });
 
@@ -44,13 +46,13 @@ class AddProductButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                     strokeWidth: 2.5, color: Colors.white),
               )
-            : const Row(
+            :  Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add, size: 26),
                   SizedBox(width: 10),
                   Text(
-                    'Add Product',
+                    text,
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                   ),
                 ],
