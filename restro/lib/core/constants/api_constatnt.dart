@@ -12,4 +12,7 @@ class ApiConstant{
   static const editProduct = '/updateProduct/';
   static const deleteProduct = '/deleteProduct/';
 
+  // category
+  static const addCategory = '/addcategory';
+
 }

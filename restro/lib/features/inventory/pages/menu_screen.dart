@@ -109,7 +109,7 @@ class _MenuScreenState extends State<MenuScreen>
         //     //  context.read<ProductBloc>().add(LoadedProduct());
         //  }
     } else {
-      // TODO: Open the Add Category bottom sheet.
+        Get.toNamed(Routes.addCategoryScreen);
     }
   }
 

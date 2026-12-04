@@ -1,6 +1,7 @@
 
 import 'dart:developer';
 
+import 'package:dio/dio.dart';
 import 'package:restro/core/constants/api_constatnt.dart';
 import 'package:restro/core/network/app_exception.dart';
 import 'package:restro/core/network/dio_client.dart';
@@ -9,6 +10,31 @@ import 'package:restro/features/inventory/products/data/model/product_model.dart
 class ProductDataSource{
   final DioClient _client;
   ProductDataSource(this._client);
+
+
+
+Future<FormData> _buildForm(Product product) async {
+
+  final isNetworkImage =
+      product.productImage.startsWith('http');
+
+  final formData = FormData.fromMap({
+    'productName': product.productName,
+    'categoryName': product.categoryName,
+    'price': product.price.toString(),
+
+    if (!isNetworkImage)
+      'productImage': await MultipartFile.fromFile(
+        product.productImage,
+        filename: product.productImage.split('/').last,
+      ),
+  });
+
+  return formData;
+}
+
+
+
 
   Future<List<Product>> getProduct() async{
     final response = await _client.get(ApiConstant.getAllProducts);
@@ -25,7 +51,7 @@ class ProductDataSource{
   Future<void> addProduct({required Product product}) async {
   final response = await _client.post(
     ApiConstant.addProduct,
-    data: product.toJson(),
+    data: await  _buildForm(product),
   );
 
   if (response.statusCode == 200 || response.statusCode == 201) {
@@ -50,7 +76,7 @@ class ProductDataSource{
  Future<void> updateProduct({required String id,required Product data}) async {
   final response = await _client.put(
    path:'${ApiConstant.editProduct}$id',
-   data:data
+   data: await  _buildForm(data)
   );
 
   if (response.statusCode == 200 || response.statusCode == 201) {

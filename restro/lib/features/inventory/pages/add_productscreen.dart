@@ -1,8 +1,10 @@
 import 'dart:developer';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:restro/core/constants/app_colors.dart';
 import 'package:restro/core/constants/app_snackBar.dart';
 import 'package:restro/core/widgets/textFiled.dart';
@@ -23,40 +25,57 @@ class AddProductScreen extends StatefulWidget {
 }
 
 class _AddProductScreenState extends State<AddProductScreen> {
-  final _imageController = TextEditingController();
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
 
   // Replace with categories loaded from your API / bloc.
-  final _categories = const ["Main Course","veg"];
+  final _categories = const ['Main Course', 'veg'];
   String? _category;
 
- final Product? product = Get.arguments as Product?;
+  File? _imageFile; // newly picked image
+  final Product? product = Get.arguments as Product?; // not null = edit mode
 
-  void fillToUpdate(){
-    _imageController.text = product!.productImage;
-    _nameController.text = product!.productName;
-    _priceController.text = product!.price;
+  bool get _isEdit => product != null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _nameController.text = product!.productName;
+      _priceController.text = product!.price;
+      // dropdown crashes if the value is not in the list
+      _category = _categories.contains(product!.categoryName)
+          ? product!.categoryName
+          : null;
+    }
   }
-
 
   @override
   void dispose() {
-    _imageController.dispose();
     _nameController.dispose();
     _priceController.dispose();
     super.dispose();
   }
 
+  Future<void> _pickImage() async {
+    final picked = await ImagePicker()
+        .pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (picked != null && mounted) {
+      setState(() => _imageFile = File(picked.path));
+    }
+  }
+
   void _submit() {
     FocusScope.of(context).unfocus();
 
-    final image = _imageController.text.trim();
     final name = _nameController.text.trim();
     final price = double.tryParse(_priceController.text.trim());
 
+    // new local file path, or the existing URL when editing
+    final image = _imageFile?.path ?? product?.productImage ?? '';
+
     if (image.isEmpty) {
-      AppSnackBar.error('Please add an image URL');
+      AppSnackBar.error('Please choose an image');
       return;
     }
     if (_category == null) {
@@ -72,18 +91,20 @@ class _AddProductScreenState extends State<AddProductScreen> {
       return;
     }
 
-    // TODO: send your bloc event here, for example:
-   if(product != null){
-        log('category = $_category');
-       context.read<ProductBloc>().add(UpdateProduct(
-        product!.id!,
-        Product(productImage: image, productName:name, categoryName: _category!, price: price.toString())
-      ));
-   }else {
-       context.read<ProductBloc>().add(AddProduct(
-        Product(productImage: image, productName:name, categoryName: _category!, price: price.toString())
-      ));
-   }
+    final newProduct = Product(
+      productImage: image,
+      productName: name,
+      categoryName: _category!,
+      price: price.toString(),
+    );
+
+    log('category = $_category');
+
+    if (_isEdit) {
+      context.read<ProductBloc>().add(UpdateProduct(product!.id!, newProduct));
+    } else {
+      context.read<ProductBloc>().add(AddProduct(newProduct));
+    }
   }
 
   @override
@@ -108,10 +129,50 @@ class _AddProductScreenState extends State<AddProductScreen> {
     );
   }
 
-  Widget _formCard() {
-    if(product != null){
-      fillToUpdate();
+  Widget _imagePicker() {
+    final Widget child;
+
+    if (_imageFile != null) {
+      child = Image.file(_imageFile!, fit: BoxFit.cover);
+    } else if (_isEdit && product!.productImage.isNotEmpty) {
+      child = Image.network(
+        product!.productImage,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.broken_image_outlined,
+          color: AppColors.textGrey,
+        ),
+      );
+    } else {
+      child = const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.add_photo_alternate_outlined,
+              size: 48, color: AppColors.orange),
+          SizedBox(height: 8),
+          Text('Tap to choose image',
+              style: TextStyle(color: AppColors.textGrey)),
+        ],
+      );
     }
+
+    return InkWell(
+      onTap: _pickImage,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        height: 170,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: SizedBox.expand(child: child),
+      ),
+    );
+  }
+
+  Widget _formCard() {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -131,12 +192,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
           const SectionLabel(
               icon: Icons.assignment_outlined, text: 'Product Image'),
           const SizedBox(height: 12),
-           customTextField(
-            controller: _imageController,
-            hintText: 'Enter Product Image Url',
-            prefixIcon: Icons.image_outlined,
-          ),
+          _imagePicker(),
           const SizedBox(height: 22),
+
           const SectionLabel(
               icon: Icons.grid_view_rounded, text: 'Product Category'),
           const SizedBox(height: 12),
@@ -146,7 +204,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
             onChanged: (v) => setState(() => _category = v),
           ),
           const SizedBox(height: 22),
-          
+
           const SectionLabel(icon: Icons.title_rounded, text: 'Product Name'),
           const SizedBox(height: 12),
           customTextField(
@@ -166,22 +224,27 @@ class _AddProductScreenState extends State<AddProductScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
           ),
           const SizedBox(height: 26),
-          BlocConsumer<ProductBloc,ProductState>(
-            builder: (context,state){
-              final loaded = state is ProductLoading;
-              return AddProductButton(
-                text:product != null ? 'Update Product':'Add Product',
-                onPressed: _submit,isLoading:loaded);
-            },
-            listener: (BuildContext context, ProductState state) {
+
+          BlocConsumer<ProductBloc, ProductState>(
+            listener: (context, state) {
               if (state is ProductAdded) {
-                AppSnackBar.success('Product Added Successfully');
+                AppSnackBar.success(_isEdit
+                    ? 'Product Updated Successfully'
+                    : 'Product Added Successfully');
+                Get.back();
               } else if (state is ProductFailure) {
                 AppSnackBar.error(state.message);
               }
             },
+            builder: (context, state) {
+              final loading = state is ProductLoading;
+              return AddProductButton(
+                text: _isEdit ? 'Update Product' : 'Add Product',
+                onPressed: loading ? null : _submit,
+                isLoading: loading,
+              );
+            },
           ),
-          
         ],
       ),
     );

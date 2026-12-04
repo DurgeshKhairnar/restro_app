@@ -9,6 +9,9 @@ import 'package:restro/features/auth/data/repository/authRepositry.dart';
 import 'package:restro/features/auth/presentation/bloc/forgetPassword/fp_bloc.dart';
 import 'package:restro/features/auth/presentation/bloc/signIn/signIn_bloc.dart';
 import 'package:restro/features/auth/presentation/bloc/signUp/auth_bloc.dart';
+import 'package:restro/features/inventory/categories/data/datasources/categoryDataSource.dart';
+import 'package:restro/features/inventory/categories/data/repository/categoryRepositry.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_bloc.dart';
 import 'package:restro/features/inventory/products/data/datasource/product_datasource.dart';
 import 'package:restro/features/inventory/products/data/repository/products_respo.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
@@ -21,6 +24,7 @@ void main() async{
   final dioClient = DioClient();
   final authRepo = AuthRepository(AuthDataSource(dioClient),tokenStorage);
   final productRepo = ProductRepository(ProductDataSource(dioClient));
+  final categoryRepo = CategoryRepository(CategoryDataSource(dioClient));
   
 
   runApp(MultiBlocProvider(
@@ -29,6 +33,7 @@ void main() async{
       BlocProvider(create:(_) => SignUpBloc(authRepo)),
       BlocProvider(create:(_) => ForgetPasswordBloc(authRepo)),
       BlocProvider(create:(_) => ProductBloc(productRepo)..add(LoadedProduct())),
+      BlocProvider(create:(_) => CategoryBloc(categoryRepo)),
     ],
     child: MyApp(initailRoutes: token != null ? Routes.home : Routes.signin),));  
 }
