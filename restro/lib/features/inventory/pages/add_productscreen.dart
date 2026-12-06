@@ -8,6 +8,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:restro/core/constants/app_colors.dart';
 import 'package:restro/core/constants/app_snackBar.dart';
 import 'package:restro/core/widgets/textFiled.dart';
+import 'package:restro/features/inventory/categories/data/model/categoryModel.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_bloc.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_state.dart';
 import 'package:restro/features/inventory/products/data/model/product_model.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
@@ -198,11 +201,20 @@ class _AddProductScreenState extends State<AddProductScreen> {
           const SectionLabel(
               icon: Icons.grid_view_rounded, text: 'Product Category'),
           const SizedBox(height: 12),
-          CategoryDropdown(
-            value: _category,
-            items: _categories,
-            onChanged: (v) => setState(() => _category = v),
+          BlocBuilder<CategoryBloc, CategoryState>(
+            builder: (context, state) {
+              final categories = state is CategoryFetch
+                      ? state.data
+                      : <CategoryModel>[];
+              final mycategory =  categories.map((items) => items.categoryName);       
+              return CategoryDropdown(
+                value: _category,
+                items: [...mycategory],
+                onChanged: (v) => setState(() => _category = v),
+              );
+            },
           ),
+         
           const SizedBox(height: 22),
 
           const SectionLabel(icon: Icons.title_rounded, text: 'Product Name'),
@@ -228,10 +240,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
           BlocConsumer<ProductBloc, ProductState>(
             listener: (context, state) {
               if (state is ProductAdded) {
-                AppSnackBar.success(_isEdit
-                    ? 'Product Updated Successfully'
-                    : 'Product Added Successfully');
-                Get.back();
+                AppSnackBar.success('Product Updated Successfully');
+                
               } else if (state is ProductFailure) {
                 AppSnackBar.error(state.message);
               }

@@ -6,6 +6,10 @@ import 'package:get/get.dart';
 import 'package:restro/core/constants/app_colors.dart';
 import 'package:restro/core/constants/app_snackBar.dart';
 import 'package:restro/core/routes/app_routes.dart';
+import 'package:restro/features/inventory/categories/data/model/categoryModel.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_bloc.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_event.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_state.dart';
 import 'package:restro/features/inventory/products/data/model/product_model.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
@@ -28,42 +32,6 @@ class _MenuScreenState extends State<MenuScreen>
   static const String _all = 'All';
   String _selectedCategory = _all;
 
-  // Sample data - replace with your bloc / API data.
-  final List<String> _categories = const [
-    'Starters',
-    'Pizza',
-    'Burgers',
-    'Drinks',
-    'Desserts',
-  ];
-
-  final List<Map<String, dynamic>> _products = const [
-    {
-      'name': 'Margherita Pizza',
-      'category': 'Pizza',
-      'price': '₹450',
-      'available': true,
-    },
-    {
-      'name': 'Veg Burger',
-      'category': 'Burgers',
-      'price': '₹220',
-      'available': true,
-    },
-    {
-      'name': 'Paneer Tikka',
-      'category': 'Starters',
-      'price': '₹320',
-      'available': false,
-    },
-    {
-      'name': 'Cold Coffee',
-      'category': 'Drinks',
-      'price': '₹150',
-      'available': true,
-    },
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -71,6 +39,9 @@ class _MenuScreenState extends State<MenuScreen>
       ..addListener(() => setState(() {}));
     context.read<ProductBloc>().add(
       LoadedProduct(),
+    );
+     context.read<CategoryBloc>().add(
+      FetchCategory(),
     );
   }
 
@@ -80,27 +51,12 @@ class _MenuScreenState extends State<MenuScreen>
     super.dispose();
   }
 
-  IconData _iconFor(String category) {
-    switch (category) {
-      case 'Pizza':
-        return Icons.local_pizza_rounded;
-      case 'Burgers':
-        return Icons.lunch_dining_rounded;
-      case 'Drinks':
-        return Icons.local_cafe_rounded;
-      case 'Desserts':
-        return Icons.icecream_rounded;
-      default:
-        return Icons.restaurant_rounded;
-    }
-  }
 
-  int _countFor(String category) =>
-      _products.where((p) => p['category'] == category).length;
 
-  List<Map<String, dynamic>> get _filteredProducts => _selectedCategory == _all
-      ? _products
-      : _products.where((p) => p['category'] == _selectedCategory).toList();
+  int _countFor(String category,List<Product> _products) =>
+      _products.where((p) => p.categoryName == category).length;
+
+
 
   void _onAddPressed() {
     if (_tabController.index == 0) {
@@ -125,6 +81,18 @@ class _MenuScreenState extends State<MenuScreen>
     );
   }
 
+    void deleteCategory(String id){
+    context.read<CategoryBloc>().add(
+      DeleteCategory(id),
+    );
+  }
+
+    void editCategory(CategoryModel category){
+    Get.toNamed(Routes.addCategoryScreen,
+    arguments: category
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isProductsTab = _tabController.index == 0;
@@ -144,57 +112,66 @@ class _MenuScreenState extends State<MenuScreen>
             stops: [0, 0.28],
           ),
         ),
+
         child: SafeArea(
           child: BlocConsumer<ProductBloc, ProductState>(
             listener: (context, state) {
-                if(state is ProductFailure){
-                    AppSnackBar.error(state.message);
-                }
-                if(state is ProductDelete){
-                    AppSnackBar.success('Product Deleted');
-                }
-                 if(state is ProductUpdate){
-                    AppSnackBar.success('Product Updated');
-                }
+              if (state is ProductFailure) AppSnackBar.error(state.message);
+              if (state is ProductDelete) AppSnackBar.success('Product Deleted');
+              if (state is ProductUpdate) AppSnackBar.success('Product Updated');
             },
-            builder: (context, state) {
-              final product = state is ProductSuccess ? state.products : [];
-              return Column(
-                children: [
-                  menuHeader(
-                    title: 'Menu',
-                    onBack: () => Navigator.maybePop(context),
-                    onSearch: () {
-                      // TODO: Open search.
-                    },
-                  ),
+            builder: (context, productState) {
+              final products = productState is ProductSuccess
+                  ? productState.products
+                  : <Product>[];
 
-                  const SizedBox(height: 8),
+              return BlocConsumer<CategoryBloc, CategoryState>(
+                listener: (context, state) {
+                  if (state is  CategoryFailuer) AppSnackBar.error(state.message);
+                  if (state is CategorySuccess) {
+                    AppSnackBar.success('Add Category Successfully');
+                  }
+                },
+                builder: (context, categoryState) {
+                  final categories = categoryState is CategoryFetch
+                      ? categoryState.data
+                      : <CategoryModel>[];
 
-                  menuTabBar(
-                    controller: _tabController,
-                    productCount: product.length,
-                    categoryCount: _categories.length,
-                  ),
-
-                  const SizedBox(height: 4),
-
-                  Expanded(
-                    child: TabBarView(
-                      controller: _tabController,
-                      children: [_productsTab(state), _categoriesTab()],
-                    ),
-                  ),
-                ],
+                  return Column(
+                    children: [
+                      menuHeader(
+                        title: 'Menu',
+                        onBack: () => Navigator.maybePop(context),
+                        onSearch: () {},
+                      ),
+                      const SizedBox(height: 8),
+                      menuTabBar(
+                        controller: _tabController,
+                        productCount: products.length,
+                        categoryCount: categories.length,
+                      ),
+                      const SizedBox(height: 4),
+                      Expanded(
+                        child: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _productsTab(productState,categories),
+                            _categoriesTab(categoryState,products),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
               );
             },
           ),
-        ),
+        )
       ),
     );
   }
 
-  Widget _productsTab(ProductState state) {
+  Widget _productsTab(ProductState state,List<CategoryModel>categories) {
     // final products = [];
     if(state is  ProductLoading || state is  ProductInitial){
       return Center(child : CircularProgressIndicator(color: AppColors.orange));
@@ -203,18 +180,21 @@ class _MenuScreenState extends State<MenuScreen>
   
     if(state is ProductSuccess){
       final products = state.products;
-
+     final categoryName = categories.map((items) => items.categoryName);
+      List<Product>  _filteredProducts = _selectedCategory == _all
+      ? products
+      : products.where((p) => p.categoryName == _selectedCategory).toList();
       return Column(
       children: [
         const SizedBox(height: 12),
         categoryChips(
-          labels: [_all, ..._categories],
+          labels: [_all, ...categoryName],
           selected: _selectedCategory,
           onSelected: (value) => setState(() => _selectedCategory = value),
         ),
         const SizedBox(height: 12),
         Expanded(
-          child: products.isEmpty
+          child: _filteredProducts.isEmpty
               ? const Center(
                   child: Text(
                     'No products in this category yet.',
@@ -223,16 +203,16 @@ class _MenuScreenState extends State<MenuScreen>
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                  itemCount: products.length,
+                  itemCount:_filteredProducts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    final product = products[index];
-                    
+                   final product = products[index];
+                     
                     return productCard(
-                      image:product.productImage,
-                      name: product.productName,
-                      category: product.categoryName,
-                      price: product.price,
+                      image:_filteredProducts[index].productImage,
+                      name:_filteredProducts[index].productName,
+                      category: _filteredProducts[index].categoryName,
+                      price: _filteredProducts[index].price,
                       isAvailable: true,
                       onEdit:() => editProduct(product),
                       onDelete:() => deleteProduct(product.id!),
@@ -262,20 +242,49 @@ class _MenuScreenState extends State<MenuScreen>
       ),);
   }
 
-  Widget _categoriesTab() {
-    return ListView.separated(
+  Widget _categoriesTab(CategoryState state,List<Product> product) {
+    if(state is CategoryInitial || state is CategoryLoading){
+        return Center(child:CircularProgressIndicator(backgroundColor: AppColors.orange),);
+    }
+
+    if(state is CategoryFetch){
+      final _categories = state.data;
+       return _categories.isEmpty ? Center(
+                  child: Text(
+                    'No products in this category yet.',
+                    style: TextStyle(color: AppColors.textGrey),
+                  ),
+                ) : ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
       itemCount: _categories.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final category = _categories[index];
         return categoryCard(
-          name: category,
-          productCount: _countFor(category),
-          icon: _iconFor(category),
-          onEdit: () {},
+          name: category.categoryName,
+          productCount: _countFor(category.categoryName,product),
+          categoryImage:category.categoryImage,
+          onEdit: () => editCategory(category),
+          onDelete:() => deleteCategory(category.id!),
         );
       },
     );
+    }
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Could not load category.',
+            style: TextStyle(color: AppColors.textGrey),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: () => context.read<CategoryBloc>().add(FetchCategory()),
+            style: TextButton.styleFrom(foregroundColor: AppColors.orange),
+            child: const Text('Try again'),
+          ),
+        ],
+      ),);
   }
 }

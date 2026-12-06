@@ -15,6 +15,7 @@ class CategoryBloc extends Bloc<CategoryEvent,CategoryState>{
             emit(CategoryLoading());
             await _repo.addCategory(event.data);
             emit(CategorySuccess());
+             add(FetchCategory());
         } on DioException catch(e){
              emit(CategoryFailuer(e.message!));
         } catch(e){
@@ -22,5 +23,49 @@ class CategoryBloc extends Bloc<CategoryEvent,CategoryState>{
           emit(CategoryFailuer('somthing went wrong'));
         }
     });
+
+      on<FetchCategory>((event,emit)async{
+        try{
+            emit(CategoryLoading());
+            final data = await _repo.fetchCategory();
+            emit(CategoryFetch(data));
+        } on DioException catch(e){
+             emit(CategoryFailuer(e.message!));
+        } catch(e){
+          log('category bloc ${e.toString()}');
+          emit(CategoryFailuer('somthing went wrong'));
+        }
+    });
+
+     on<DeleteCategory>((event,emit)async{
+        try{
+            emit(CategoryLoading());
+            await _repo.deleteCategory(event.id);
+            emit(CategorySuccess());
+             add(FetchCategory());
+        } on DioException catch(e){
+             emit(CategoryFailuer(e.message!));
+             add(FetchCategory());
+        } catch(e){
+          log('category bloc ${e.toString()}');
+          emit(CategoryFailuer('somthing went wrong'));
+        }
+    });
+
+     on<UpdateCategory>((event,emit)async{
+        try{
+            emit(CategoryLoading());
+            await _repo.updateCategory(event.id,event.data);
+            emit(CategorySuccess());
+             add(FetchCategory());
+        } on DioException catch(e){
+             emit(CategoryFailuer(e.message!));
+             add(FetchCategory());
+        } catch(e){
+          log('category bloc ${e.toString()}');
+          emit(CategoryFailuer('somthing went wrong'));
+        }
+    });
+
  }
 }

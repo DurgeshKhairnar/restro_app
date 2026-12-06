@@ -44,7 +44,7 @@ Widget _deleteButton({required String tooltip, VoidCallback? onPressed}) {
     onPressed: onPressed,
     tooltip: tooltip,
     style: IconButton.styleFrom(
-      backgroundColor: const Color(0xFFFFF3E6),
+      backgroundColor: Colors.red.shade50,
       fixedSize: const Size(44, 44),
     ),
     icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
@@ -77,7 +77,6 @@ Widget productCard({
   required String category,
   required String price,
   required bool isAvailable,
-  // required IconData icon,
   VoidCallback? onEdit,
   VoidCallback? onDelete,
   VoidCallback? onTap,
@@ -90,10 +89,15 @@ Widget productCard({
       decoration: _cardDecoration(),
       child: Row(
         children: [
-          Image.network(
-            width:60,
-            height:50,
-            image),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              image,
+              width: 60,
+              height: 50,
+              fit: BoxFit.cover,
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -147,8 +151,9 @@ Widget productCard({
 Widget categoryCard({
   required String name,
   required int productCount,
-  required IconData icon,
+  required String categoryImage,
   VoidCallback? onEdit,
+   VoidCallback? onDelete,
   VoidCallback? onTap,
 }) {
   return InkWell(
@@ -159,7 +164,15 @@ Widget categoryCard({
       decoration: _cardDecoration(),
       child: Row(
         children: [
-          _iconBox(icon, 56),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.network(
+              categoryImage,
+              width: 60,
+              height: 50,
+              fit: BoxFit.cover,
+            ),
+          ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -185,6 +198,7 @@ Widget categoryCard({
             ),
           ),
           _editButton(tooltip: 'Edit $name', onPressed: onEdit),
+          _deleteButton(tooltip: 'Delete $name', onPressed: onDelete)
         ],
       ),
     ),

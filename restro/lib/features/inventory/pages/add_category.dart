@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,34 +23,25 @@ class AddCategoryScreen extends StatefulWidget {
 
 class _AddProductScreenState extends State<AddCategoryScreen> {
   final _nameController = TextEditingController();
-  final _priceController = TextEditingController();
+ 
 
-  // Replace with categories loaded from your API / bloc.
-  // final _categories = const ['Main Course', 'veg'];
-  // String? _category;
 
   File? _imageFile; // newly picked image
   final CategoryModel? category = Get.arguments as CategoryModel?; // not null = edit mode
 
   bool get _isEdit => category != null;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   if (_isEdit) {
-  //     _nameController.text = product!.productName;
-  //     _priceController.text = product!.price;
-  //     // dropdown crashes if the value is not in the list
-  //     _category = _categories.contains(product!.categoryName)
-  //         ? product!.categoryName
-  //         : null;
-  //   }
-  // }
+  @override
+  void initState() {
+    super.initState();
+    if (_isEdit) {
+      _nameController.text = category!.categoryName;
+    }
+  }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _priceController.dispose();
     super.dispose();
   }
 
@@ -67,8 +57,6 @@ class _AddProductScreenState extends State<AddCategoryScreen> {
     FocusScope.of(context).unfocus();
 
     final name = _nameController.text.trim();
-
-    // new local file path, or the existing URL when editing
     final image = _imageFile?.path ?? category?.categoryImage ?? '';
 
     if (image.isEmpty) {
@@ -86,7 +74,7 @@ class _AddProductScreenState extends State<AddCategoryScreen> {
     );
 
     if (_isEdit) {
-      // context.read<CategoryBloc>().add(UpdateProduct(product!.id!, newProduct));
+     context.read<CategoryBloc>().add(UpdateCategory(category!.id!, newProduct));
     } else {
       context.read<CategoryBloc>().add(AddCategory(newProduct));
     }
@@ -192,10 +180,7 @@ class _AddProductScreenState extends State<AddCategoryScreen> {
           BlocConsumer<CategoryBloc, CategoryState>(
             listener: (context, state) {
               if (state is CategorySuccess) {
-                AppSnackBar.success(_isEdit
-                    ? 'Category Updated Successfully'
-                    : 'Category Added Successfully');
-                Get.back();
+                AppSnackBar.success(_isEdit ? 'Category Updated Successfully':'Category Added Successfully');
               } else if (state is CategoryFailuer) {
                 AppSnackBar.error(state.message);
               }
@@ -203,7 +188,7 @@ class _AddProductScreenState extends State<AddCategoryScreen> {
             builder: (context, state) {
               final loading = state is CategoryLoading;
               return AddProductButton(
-                text: _isEdit ? 'Update Category' : 'Add Category',
+                text:_isEdit ? 'Update Category': 'Add Category',
                 onPressed: loading ? null : _submit,
                 isLoading: loading,
               );

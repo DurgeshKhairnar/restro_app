@@ -15,3 +15,24 @@ class AddCategory extends CategoryEvent{
     @override
     List<Object?> get props => [data];
 }
+
+class FetchCategory extends CategoryEvent{}
+
+class UpdateCategory extends CategoryEvent{
+  final String id;
+  final CategoryModel data;
+
+  const UpdateCategory(this.id,this.data);
+
+  @override
+   List<Object?> get props => [id,data];
+
+}
+
+class DeleteCategory extends CategoryEvent{
+    final String id;
+    const DeleteCategory(this.id);
+
+    @override
+    List<Object?> get props => [id];
+}
