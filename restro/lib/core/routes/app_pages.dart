@@ -8,7 +8,8 @@ import 'package:restro/features/auth/presentation/pages/signup.dart';
 import 'package:restro/features/dashboard/presentation/pages/home.dart';
 import 'package:restro/features/inventory/pages/add_category.dart';
 import 'package:restro/features/inventory/pages/add_productscreen.dart';
-import 'package:restro/features/inventory/pages/menu_screen.dart';
+import 'package:restro/features/inventory/pages/inventory_screen.dart';
+import 'package:restro/features/menu/presentation/pages/menu_page.dart';
 
 class AppPages{
   static final pages = [
@@ -29,8 +30,8 @@ class AppPages{
         page:() => HomeScreen()
       ),
       GetPage(
-        name: Routes.menu,
-        page:() => MenuScreen()
+        name: Routes.inventory,
+        page:() => InventoryScreen()
       ),
       GetPage(
         name: Routes.addProductScreen,
@@ -39,6 +40,10 @@ class AppPages{
       GetPage(
         name: Routes.addCategoryScreen,
         page:() => AddCategoryScreen()
+      ),
+      GetPage(
+        name: Routes.menu,
+        page:() => MenuScreen()
       )
   ];
 }

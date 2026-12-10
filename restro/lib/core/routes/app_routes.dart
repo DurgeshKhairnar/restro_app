@@ -6,6 +6,7 @@ class Routes{
 
   // pages
   static const home = '/home';
+  static const inventory = '/inventory';
   static const menu = '/menu';
   static const addProductScreen = '/addProductscreen';
   static const addCategoryScreen = '/addCategoryscreen';

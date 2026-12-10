@@ -9,9 +9,11 @@ import 'package:restro/features/auth/data/repository/authRepositry.dart';
 import 'package:restro/features/auth/presentation/bloc/forgetPassword/fp_bloc.dart';
 import 'package:restro/features/auth/presentation/bloc/signIn/signIn_bloc.dart';
 import 'package:restro/features/auth/presentation/bloc/signUp/auth_bloc.dart';
+import 'package:restro/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:restro/features/inventory/categories/data/datasources/categoryDataSource.dart';
 import 'package:restro/features/inventory/categories/data/repository/categoryRepositry.dart';
 import 'package:restro/features/inventory/categories/presentation/bloc/category_bloc.dart';
+import 'package:restro/features/inventory/categories/presentation/bloc/category_event.dart';
 import 'package:restro/features/inventory/products/data/datasource/product_datasource.dart';
 import 'package:restro/features/inventory/products/data/repository/products_respo.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
@@ -33,7 +35,8 @@ void main() async{
       BlocProvider(create:(_) => SignUpBloc(authRepo)),
       BlocProvider(create:(_) => ForgetPasswordBloc(authRepo)),
       BlocProvider(create:(_) => ProductBloc(productRepo)..add(LoadedProduct())),
-      BlocProvider(create:(_) => CategoryBloc(categoryRepo)),
+      BlocProvider(create:(_) => CategoryBloc(categoryRepo)..add(FetchCategory())),
+      BlocProvider(create:(_) => CartBloc()),
     ],
     child: MyApp(initailRoutes: token != null ? Routes.home : Routes.signin),));  
 }

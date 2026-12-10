@@ -1,0 +1,27 @@
+import 'package:equatable/equatable.dart';
+import 'package:restro/features/inventory/products/data/model/product_model.dart';
+
+class CartEvent extends Equatable{
+  const CartEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class AddCart extends CartEvent{
+  final Product product;
+  final int quantity;
+  const AddCart({required this.product,this.quantity = 0});
+
+  @override
+  List<Object?> get props => [product,quantity];
+}
+
+class RemoveCart extends CartEvent{
+  final Product product;
+  final int quantity;
+  const RemoveCart({required this.product,this.quantity = 0});
+
+  @override
+  List<Object?> get props => [product,quantity];
+}

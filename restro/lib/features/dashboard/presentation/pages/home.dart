@@ -95,10 +95,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 sectionHeader(title: 'Quick Actions', onSeeAll: () {}),
                 const SizedBox(height: 14),
                 quickActions(
-                  onAddProduct: () => Get.toNamed(Routes.menu),
+                  onAddProduct: () => Get.toNamed(Routes.inventory),
                   onBookTable: () {},
                   onViewOrders: () {},
-                  onManageMenu: () {},
+                  onManageMenu: () => Get.toNamed(Routes.menu),
                 ),
 
                 const SizedBox(height: 28),

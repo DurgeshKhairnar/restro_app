@@ -18,14 +18,14 @@ import 'package:restro/features/inventory/products/presentation/widget/menu_card
 import 'package:restro/features/inventory/products/presentation/widget/menu_controller.dart';
 import 'package:restro/features/inventory/products/presentation/widget/menu_header.dart';
 
-class MenuScreen extends StatefulWidget {
-  const MenuScreen({super.key});
+class InventoryScreen extends StatefulWidget {
+  const InventoryScreen({super.key});
 
   @override
-  State<MenuScreen> createState() => _MenuScreenState();
+  State<InventoryScreen> createState() => _InventoryScreenState();
 }
 
-class _MenuScreenState extends State<MenuScreen>
+class _InventoryScreenState extends State<InventoryScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
 
@@ -53,8 +53,8 @@ class _MenuScreenState extends State<MenuScreen>
 
 
 
-  int _countFor(String category,List<Product> _products) =>
-      _products.where((p) => p.categoryName == category).length;
+  int _countFor(String category,List<Product> products) =>
+      products.where((p) => p.categoryName == category).length;
 
 
 
@@ -140,7 +140,7 @@ class _MenuScreenState extends State<MenuScreen>
                   return Column(
                     children: [
                       menuHeader(
-                        title: 'Menu',
+                        title: 'Inventory',
                         onBack: () => Navigator.maybePop(context),
                         onSearch: () {},
                       ),
@@ -181,7 +181,7 @@ class _MenuScreenState extends State<MenuScreen>
     if(state is ProductSuccess){
       final products = state.products;
      final categoryName = categories.map((items) => items.categoryName);
-      List<Product>  _filteredProducts = _selectedCategory == _all
+      List<Product>  filteredProducts = _selectedCategory == _all
       ? products
       : products.where((p) => p.categoryName == _selectedCategory).toList();
       return Column(
@@ -194,7 +194,7 @@ class _MenuScreenState extends State<MenuScreen>
         ),
         const SizedBox(height: 12),
         Expanded(
-          child: _filteredProducts.isEmpty
+          child: filteredProducts.isEmpty
               ? const Center(
                   child: Text(
                     'No products in this category yet.',
@@ -203,16 +203,16 @@ class _MenuScreenState extends State<MenuScreen>
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                  itemCount:_filteredProducts.length,
+                  itemCount:filteredProducts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
                    final product = products[index];
                      
                     return productCard(
-                      image:_filteredProducts[index].productImage,
-                      name:_filteredProducts[index].productName,
-                      category: _filteredProducts[index].categoryName,
-                      price: _filteredProducts[index].price,
+                      image:filteredProducts[index].productImage,
+                      name:filteredProducts[index].productName,
+                      category: filteredProducts[index].categoryName,
+                      price: filteredProducts[index].price,
                       isAvailable: true,
                       onEdit:() => editProduct(product),
                       onDelete:() => deleteProduct(product.id!),
@@ -248,18 +248,18 @@ class _MenuScreenState extends State<MenuScreen>
     }
 
     if(state is CategoryFetch){
-      final _categories = state.data;
-       return _categories.isEmpty ? Center(
+      final categories = state.data;
+       return categories.isEmpty ? Center(
                   child: Text(
                     'No products in this category yet.',
                     style: TextStyle(color: AppColors.textGrey),
                   ),
                 ) : ListView.separated(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
-      itemCount: _categories.length,
+      itemCount: categories.length,
       separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final category = _categories[index];
+        final category = categories[index];
         return categoryCard(
           name: category.categoryName,
           productCount: _countFor(category.categoryName,product),
