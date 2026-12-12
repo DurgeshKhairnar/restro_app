@@ -10,7 +10,6 @@ import 'package:restro/features/inventory/categories/presentation/bloc/category_
 import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
 import 'package:restro/features/inventory/products/presentation/bloc/product_state.dart';
-import 'package:restro/features/inventory/products/presentation/widget/menu_cards.dart';
 import 'package:restro/features/inventory/products/presentation/widget/menu_controller.dart';
 import 'package:restro/features/inventory/products/presentation/widget/menu_header.dart';
 import 'package:restro/features/menu/presentation/widgets/order_product_card.dart';
@@ -41,9 +40,6 @@ class _MenuScreen extends State<MenuScreen> {
         child: SafeArea(
           child: BlocBuilder<ProductBloc, ProductState>(
             builder: (context, productState) {
-              final products = productState is ProductSuccess
-                  ? productState.products
-                  : [];
               return BlocBuilder<CategoryBloc, CategoryState>(
                 builder: (context, state) {
                   final categories = state is CategoryFetch
@@ -52,6 +48,7 @@ class _MenuScreen extends State<MenuScreen> {
                   return Column(
                     children: [
                       menuHeader(
+                        isCart:true,
                         title: 'Menu',
                         onBack: () => Navigator.maybePop(context),
                         onSearch: () {},

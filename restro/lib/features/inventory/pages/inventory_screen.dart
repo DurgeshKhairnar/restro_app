@@ -140,6 +140,7 @@ class _InventoryScreenState extends State<InventoryScreen>
                   return Column(
                     children: [
                       menuHeader(
+                        isCart:false,
                         title: 'Inventory',
                         onBack: () => Navigator.maybePop(context),
                         onSearch: () {},
