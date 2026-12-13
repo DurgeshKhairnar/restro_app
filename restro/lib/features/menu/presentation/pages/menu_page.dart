@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:restro/core/constants/app_colors.dart';
+import 'package:restro/core/routes/app_routes.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_event.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_state.dart';
@@ -52,6 +55,7 @@ class _MenuScreen extends State<MenuScreen> {
                         title: 'Menu',
                         onBack: () => Navigator.maybePop(context),
                         onSearch: () {},
+                       onCart:() => Get.toNamed(Routes.cart)
                       ),
                       Expanded(child: _productTab(productState, categories)),
                     ],

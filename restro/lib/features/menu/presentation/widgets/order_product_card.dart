@@ -102,7 +102,7 @@ class OrderProductCard extends StatelessWidget {
   }
 }
 
-String formatRupee(num value) {
+String formatRupee(double value) {
   final format = NumberFormat.currency(
     locale: 'en_IN',
     symbol: '₹',

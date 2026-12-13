@@ -21,6 +21,24 @@ class CartAdd extends CartState{
   const CartAdd([this.carts = const[]]);
 
 
+ bool get isEmpty => carts.isEmpty;
+  bool get isNotEmpty => carts.isNotEmpty;
+
+  /// number of different products
+  int get totalProducts => carts.length;
+
+  /// total quantity: 2 pizza + 1 burger = 3
+  int get totalItems => carts.fold<int>(0, (sum, c) => sum + c.quantity);
+
+  /// total price: sum of (price * quantity)
+double get totalPrice => carts.fold<double>(
+      0,
+      (sum, c) =>
+          sum + (double.tryParse(c.product.price.toString()) ?? 0) * c.quantity,
+    );
+  /// same as totalPrice, kept so your existing cart.total() calls still work
+  double total() => totalPrice;
+
  int quantityOf(String? productId) {
     final i = carts.indexWhere((c) => c.product.id == productId);
     return i == -1 ? 0 : carts[i].quantity;
@@ -28,3 +46,5 @@ class CartAdd extends CartState{
     @override
     List<Object> get props => [carts];
 }
+
+

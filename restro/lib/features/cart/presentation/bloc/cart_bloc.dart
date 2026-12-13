@@ -32,5 +32,7 @@ class CartBloc extends Bloc<CartEvent,CartAdd>{
         
         emit(CartAdd(items));
       });
+
+      on<ClearCart>((event, emit) => emit(const  CartAdd()));
     }
 }

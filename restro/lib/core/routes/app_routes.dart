@@ -10,5 +10,6 @@ class Routes{
   static const menu = '/menu';
   static const addProductScreen = '/addProductscreen';
   static const addCategoryScreen = '/addCategoryscreen';
+  static const cart = '/cart';
 
 }

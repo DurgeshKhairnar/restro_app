@@ -18,4 +18,7 @@ class ApiConstant{
   static const deleteCategory = '/deleteCategory/';
   static const updateCategory = '/updateCategory/';
 
+  // order
+  static const addOrder = '/createOrder';
+
 }

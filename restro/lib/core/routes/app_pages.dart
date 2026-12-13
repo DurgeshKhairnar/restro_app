@@ -5,6 +5,7 @@ import 'package:restro/core/routes/app_routes.dart';
 import 'package:restro/features/auth/presentation/pages/forgetPassword.dart';
 import 'package:restro/features/auth/presentation/pages/signIn.dart';
 import 'package:restro/features/auth/presentation/pages/signup.dart';
+import 'package:restro/features/cart/presentation/pages/cart_page.dart';
 import 'package:restro/features/dashboard/presentation/pages/home.dart';
 import 'package:restro/features/inventory/pages/add_category.dart';
 import 'package:restro/features/inventory/pages/add_productscreen.dart';
@@ -43,7 +44,11 @@ class AppPages{
       ),
       GetPage(
         name: Routes.menu,
-        page:() => MenuScreen()
+        page:() =>  MenuScreen()
+      ),
+      GetPage(
+        name: Routes.cart,
+        page:() =>  CartScreen()
       )
   ];
 }

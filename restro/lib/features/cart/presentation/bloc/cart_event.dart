@@ -25,3 +25,7 @@ class RemoveCart extends CartEvent{
   @override
   List<Object?> get props => [product,quantity];
 }
+
+class ClearCart extends CartEvent {
+  const ClearCart();
+}
