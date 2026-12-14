@@ -1,5 +1,8 @@
 
 class Routes{
+
+  static const navigation = '/navigation';
+
   static const signup = '/signup';
   static const signin = '/signin';
   static const forgetPassword = '/forgetPassword';
@@ -11,5 +14,8 @@ class Routes{
   static const addProductScreen = '/addProductscreen';
   static const addCategoryScreen = '/addCategoryscreen';
   static const cart = '/cart';
+
+  static const order = '/order';
+ 
 
 }

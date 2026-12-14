@@ -11,6 +11,8 @@ import 'package:restro/features/inventory/pages/add_category.dart';
 import 'package:restro/features/inventory/pages/add_productscreen.dart';
 import 'package:restro/features/inventory/pages/inventory_screen.dart';
 import 'package:restro/features/menu/presentation/pages/menu_page.dart';
+import 'package:restro/features/orders/auth/presentation/pages/order_screen.dart';
+import 'package:restro/navigation/navigation_page.dart';
 
 class AppPages{
   static final pages = [
@@ -49,6 +51,14 @@ class AppPages{
       GetPage(
         name: Routes.cart,
         page:() =>  CartScreen()
+      ),
+      GetPage(
+        name: Routes.navigation,
+        page:() =>  MainNavigationScreen()
+      ),
+      GetPage(
+        name: Routes.order,
+        page:() =>  OrdersScreen()
       )
   ];
 }

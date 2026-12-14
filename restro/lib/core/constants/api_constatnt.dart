@@ -20,5 +20,6 @@ class ApiConstant{
 
   // order
   static const addOrder = '/createOrder';
+  static const getOrder = '/getOrders';
 
 }

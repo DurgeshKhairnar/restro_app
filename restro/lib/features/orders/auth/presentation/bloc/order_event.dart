@@ -16,3 +16,6 @@ class AddOrderEvent extends OrderEvent{
   @override
   List<Object?> get props => [];
 }
+
+
+class GetOrderEvent extends OrderEvent{}

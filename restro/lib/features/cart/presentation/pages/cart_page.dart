@@ -1,13 +1,19 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:restro/core/constants/app_colors.dart';
+import 'package:restro/core/constants/app_snackBar.dart';
 
 import 'package:restro/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_event.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_state.dart';
 import 'package:restro/features/cart/presentation/widgets/cart_tile.dart';
 import 'package:restro/features/menu/presentation/widgets/order_product_card.dart';
+import 'package:restro/features/orders/auth/data/model/OrderModel.dart';
+import 'package:restro/features/orders/auth/presentation/bloc/order_bloc.dart';
+import 'package:restro/features/orders/auth/presentation/bloc/order_event.dart';
+import 'package:restro/features/orders/auth/presentation/bloc/order_state.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -31,18 +37,12 @@ class CartScreen extends StatelessWidget {
       ),
     );
     if (ok == true && context.mounted) {
-       context.read<CartBloc>().add(const ClearCart());
+      context.read<CartBloc>().add(const ClearCart());
     }
   }
 
-  void _placeOrder(BuildContext context, CartState cart) {
-    // TODO: send the order to your API, for example:
-    // final body = cart.items.map((i) => {
-    //   'productId': i.product.id,
-    //   'quantity': i.quantity,
-    // }).toList();
-    // context.read<OrderBloc>().add(PlaceOrder(body));
-    // clear the cart only after the server confirms:
+  void _placeOrder(BuildContext context, OrderModel order) {
+    context.read<OrderBloc>().add(AddOrderEvent(order));
     // context.read<CartBloc>().add(const ClearCart());
   }
 
@@ -55,8 +55,10 @@ class CartScreen extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
         foregroundColor: AppColors.textDark,
-        title: const Text('My Cart',
-            style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text(
+          'My Cart',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
           onPressed: () => Get.back(),
@@ -64,13 +66,15 @@ class CartScreen extends StatelessWidget {
         actions: [
           BlocBuilder<CartBloc, CartAdd>(
             // buildWhen: (old, current) => old.isEmpty != current.isEmpty,
-           buildWhen: (old, current) => old.isEmpty != current.isEmpty,
+            buildWhen: (old, current) => old.isEmpty != current.isEmpty,
             builder: (context, cart) => cart.carts.isEmpty
                 ? const SizedBox.shrink()
                 : TextButton(
                     onPressed: () => _confirmClear(context),
-                    child: const Text('Clear',
-                        style: TextStyle(color: AppColors.orange)),
+                    child: const Text(
+                      'Clear',
+                      style: TextStyle(color: AppColors.orange),
+                    ),
                   ),
           ),
         ],
@@ -87,10 +91,12 @@ class CartScreen extends StatelessWidget {
               final item = cart.carts[index];
               return CartItemTile(
                 item: item,
-                onIncrease: () =>
-                    context.read<CartBloc>().add(AddCart(product:item.product,quantity:1)),
-                onDecrease: () =>
-                    context.read<CartBloc>().add(RemoveCart(product:item.product)),
+                onIncrease: () => context.read<CartBloc>().add(
+                  AddCart(product: item.product, quantity: 1),
+                ),
+                onDecrease: () => context.read<CartBloc>().add(
+                  RemoveCart(product: item.product),
+                ),
               );
             },
           );
@@ -99,14 +105,14 @@ class CartScreen extends StatelessWidget {
       bottomNavigationBar: BlocBuilder<CartBloc, CartAdd>(
         builder: (context, cart) {
           if (cart.carts.isEmpty) return const SizedBox.shrink();
-
           return SafeArea(
             child: Container(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.orange.withValues(alpha: 0.12),
@@ -122,14 +128,18 @@ class CartScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                         'Items (${cart.totalItems})',  
+                        'Items (${cart.totalItems})',
                         style: const TextStyle(
-                            fontSize: 14, color: AppColors.textGrey),
+                          fontSize: 14,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                       Text(
                         formatRupee(cart.totalPrice),
                         style: const TextStyle(
-                            fontSize: 14, color: AppColors.textGrey),
+                          fontSize: 14,
+                          color: AppColors.textGrey,
+                        ),
                       ),
                     ],
                   ),
@@ -149,36 +159,60 @@ class CartScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                         formatRupee(cart.totalPrice), 
+                        formatRupee(cart.totalPrice),
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           color: AppColors.textDark,
                         ),
                       ),
-                      
                     ],
                   ),
                   const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 54,
-                    child: ElevatedButton(
-                      onPressed: () => _placeOrder(context, cart),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.orange,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                  BlocConsumer<OrderBloc, OrderState>(
+                    listener:(context,state){
+                        if(state is OrderSuccess)AppSnackBar.success('Order is Placed');
+                        if(state is OrderFailuer)AppSnackBar.error(state.message);
+                    },
+                    builder: (context, state) {
+                      final order = OrderModel(
+                        orderId: (cart.carts.length + 1).toString(),
+                        totalAmount: cart.totalPrice,
+                        itemList: cart.carts
+                            .map(
+                              (c) => OrderItemModel(
+                                productId: c.product.id ?? '',
+                                productName: c.product.productName,
+                                price: c.price,
+                                quantity: c.quantity,
+                              ),
+                            )
+                            .toList(),
+                        status: 'process',
+                      );
+                      return SizedBox(
+                        width: double.infinity,
+                        height: 54,
+                        child: ElevatedButton(
+                          onPressed: () => _placeOrder(context, order),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.orange,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: Text(
+                            (state is OrderLoading) ? 'Loading..' : 'Place Order',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'Place Order',
-                        style: TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w700),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -206,8 +240,11 @@ class _EmptyCart extends StatelessWidget {
               color: AppColors.orangeLight,
               borderRadius: BorderRadius.circular(32),
             ),
-            child: const Icon(Icons.shopping_cart_outlined,
-                size: 52, color: AppColors.orange),
+            child: const Icon(
+              Icons.shopping_cart_outlined,
+              size: 52,
+              color: AppColors.orange,
+            ),
           ),
           const SizedBox(height: 20),
           const Text(
@@ -230,8 +267,7 @@ class _EmptyCart extends StatelessWidget {
               backgroundColor: AppColors.orange,
               foregroundColor: Colors.white,
               elevation: 0,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
