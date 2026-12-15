@@ -1,4 +1,6 @@
 
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -41,9 +43,11 @@ class CartScreen extends StatelessWidget {
     }
   }
 
+  
+
   void _placeOrder(BuildContext context, OrderModel order) {
     context.read<OrderBloc>().add(AddOrderEvent(order));
-    // context.read<CartBloc>().add(const ClearCart());
+    context.read<CartBloc>().add(const ClearCart());
   }
 
   @override
@@ -176,7 +180,7 @@ class CartScreen extends StatelessWidget {
                     },
                     builder: (context, state) {
                       final order = OrderModel(
-                        orderId: (cart.carts.length + 1).toString(),
+                        orderId: generateOrderId(),
                         totalAmount: cart.totalPrice,
                         itemList: cart.carts
                             .map(
@@ -222,6 +226,12 @@ class CartScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+String generateOrderId() {
+  final timestamp = DateTime.now().millisecondsSinceEpoch;
+  final random = Random().nextInt(9000) + 1000;
+  return 'ORD-$timestamp-$random';
 }
 
 class _EmptyCart extends StatelessWidget {
@@ -279,3 +289,4 @@ class _EmptyCart extends StatelessWidget {
     );
   }
 }
+

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:restro/core/constants/app_colors.dart';
+import 'package:restro/core/routes/app_routes.dart';
 import 'package:restro/features/menu/presentation/widgets/order_product_card.dart';
 import 'package:restro/features/orders/auth/data/model/OrderModel.dart';
 import 'package:restro/features/orders/auth/presentation/pages/orderBadge.dart';
@@ -9,8 +11,9 @@ import 'package:restro/features/orders/auth/presentation/pages/orderBadge.dart';
 class OrderCard extends StatelessWidget {
   final OrderModel order;
   final VoidCallback onTap;
+  final VoidCallback? edit;
 
-  const OrderCard({super.key, required this.order, required this.onTap});
+  const OrderCard({super.key, required this.order, required this.onTap , this.edit});
 
   static const _previewCount = 2;
 
@@ -65,6 +68,9 @@ class OrderCard extends StatelessWidget {
                   ),
                 ),
                 OrderStatusBadge(status: order.status),
+                IconButton(icon: Icon(Icons.edit,color: Colors.blue,),
+                onPressed:edit
+                )
               ],
             ),
             const Padding(

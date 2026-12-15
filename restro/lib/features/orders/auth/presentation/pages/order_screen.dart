@@ -3,6 +3,12 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restro/core/constants/app_colors.dart';
+import 'package:restro/features/cart/data/model/cartModel.dart';
+import 'package:restro/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:restro/features/inventory/products/data/model/product_model.dart';
+import 'package:restro/features/inventory/products/presentation/bloc/product_bloc.dart';
+import 'package:restro/features/inventory/products/presentation/bloc/product_event.dart';
+import 'package:restro/features/inventory/products/presentation/bloc/product_state.dart';
 import 'package:restro/features/inventory/products/presentation/widget/menu_controller.dart';
 import 'package:restro/features/orders/auth/data/model/OrderModel.dart';
 import 'package:restro/features/orders/auth/presentation/bloc/order_bloc.dart';
@@ -34,11 +40,31 @@ class _OrdersScreenState extends State<OrdersScreen> {
   /// pull to refresh: finishes when the bloc has a new result
   Future<void> _refresh() async {
     final bloc = context.read<OrderBloc>();
-    bloc.add( GetOrderEvent());
+    bloc.add(GetOrderEvent());
     await bloc.stream
         .firstWhere((s) => s is OrderFetch || s is OrderFailuer)
         .timeout(const Duration(seconds: 12), onTimeout: () => bloc.state);
   }
+
+
+    Future<void> _editOrder(OrderModel order) async {
+    final cartBloc = context.read<CartBloc>();
+    final productState = context.read<ProductBloc>().state;
+    final products = productState is  ProductSuccess ? productState.products : [];
+
+    final cart = order.itemList.map((i){
+      final product = products.where((p) => p.id == i.productId).firstOrNull ??
+      Product(
+        id:i.productId,
+        productImage: '', 
+        productName: i.productName, 
+        categoryName:'', 
+        price: i.price.toString()
+       ); 
+       return CartModel(product: product,quantity:i.quantity);
+    });
+
+  }  
 
   List<OrderModel> _filtered(List<OrderModel> orders) => _selected == _all
       ? orders
@@ -113,6 +139,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       return OrderCard(
                         order: order,
                         onTap: () => showOrderDetails(context, order),
+                        edit:() => _editOrder(order)
                       );
                     },
                   ),

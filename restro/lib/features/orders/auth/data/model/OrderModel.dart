@@ -37,6 +37,7 @@ class OrderItemModel extends Equatable {
 
   Map<String, dynamic> toMap() => {
         'productId': productId,
+        'productName':productName,
         'price':price,
         'quantity': quantity,
       };

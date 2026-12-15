@@ -20,8 +20,9 @@ class CartAdd extends CartState{
 
   const CartAdd([this.carts = const[]]);
 
+  bool get isEditing => false;
 
- bool get isEmpty => carts.isEmpty;
+  bool get isEmpty => carts.isEmpty;
   bool get isNotEmpty => carts.isNotEmpty;
 
   /// number of different products
