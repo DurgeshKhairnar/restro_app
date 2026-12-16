@@ -23,4 +23,22 @@ class OrderRepositry{
      }
      return null;   
   }
+
+   Future<void>updateOrder({required String id,required OrderModel data})async{
+     try{
+         await _repo.updateOrder(id:id,data:data);
+     }catch (e){
+        handleError(e);
+     }   
+  }
+
+  Future<void>updateStatus({required String id})async{
+     try{
+         await _repo.updateStatus(id:id);
+     }catch (e){
+        handleError(e);
+     }   
+  }
+  
 }
+

@@ -49,7 +49,7 @@ class AddProductButton extends StatelessWidget {
             :  Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.add, size: 26),
+                  // Icon(Icons.add, size: 26),
                   SizedBox(width: 10),
                   Text(
                     text,

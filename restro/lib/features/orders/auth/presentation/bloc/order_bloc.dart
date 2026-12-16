@@ -45,5 +45,36 @@ class OrderBloc extends Bloc<OrderEvent,OrderState>{
   }
 });
 
+   on<UpdateOrderEvent>((event, emit) async{
+         try{
+            emit(OrderLoading());
+            
+            await _repo.updateOrder(id:event.id,data: event.order);
+            emit(OrderSuccess());
+         } on DioException catch(e){
+            emit(OrderFailuer(e.message.toString()));
+         } catch (e){
+            log(e.toString());
+            emit(OrderFailuer('Somthing went wrong'));
+         }
+      },);
+
+      on<ChangeStatustOrderEvent>((event, emit) async{
+         try{
+            emit(OrderLoading());
+            
+            await _repo.updateStatus(id:event.id);
+            emit(OrderChackIn());
+         } on DioException catch(e){
+            emit(OrderFailuer(e.message.toString()));
+         } catch (e){
+            log(e.toString());
+            emit(OrderFailuer('Somthing went wrong'));
+         }
+      },);
    }
+
+   
+
+   
 }

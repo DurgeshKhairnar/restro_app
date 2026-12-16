@@ -17,5 +17,21 @@ class AddOrderEvent extends OrderEvent{
   List<Object?> get props => [];
 }
 
+class UpdateOrderEvent extends OrderEvent{
+  final OrderModel order;
+  final String id;
+  const UpdateOrderEvent(this.order,this.id);
+
+  @override
+  List<Object?> get props => [order,id];
+}
+
+class ChangeStatustOrderEvent extends OrderEvent{
+  final String id;
+
+  const ChangeStatustOrderEvent(this.id);
+  @override
+  List<Object?> get props => [id];
+}
 
 class GetOrderEvent extends OrderEvent{}

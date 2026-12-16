@@ -1,12 +1,10 @@
-
-import 'dart:math';
+import 'dart:math' show Random;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:restro/core/constants/app_colors.dart';
-import 'package:restro/core/constants/app_snackBar.dart';
-
+import 'package:restro/core/constants/app_snackBar.dart';             // formatRupee
 import 'package:restro/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_event.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_state.dart';
@@ -43,11 +41,36 @@ class CartScreen extends StatelessWidget {
     }
   }
 
-  
-
-  void _placeOrder(BuildContext context, OrderModel order) {
-    context.read<OrderBloc>().add(AddOrderEvent(order));
+  void _cancelEdit(BuildContext context) {
     context.read<CartBloc>().add(const ClearCart());
+    Get.back();                                       // back to the orders list
+  }
+
+  void _placeOrder(BuildContext context, CartAdd cart) {
+    final order = OrderModel(
+      
+      orderId: cart.editingOrderId ?? generateOrderId(),
+      totalAmount: cart.totalPrice,
+      itemList: cart.carts.map((c) {
+        return OrderItemModel(
+          productId: c.product.id ?? '',
+          productName: c.product.productName,
+          productImage: c.product.productImage,
+          categoryName: c.product.categoryName,
+          price: c.price,
+          quantity: c.quantity,
+        );
+      }).toList(),
+      status: 'process',
+    );
+
+    if (cart.isEditing) {
+      context.read<OrderBloc>().add(
+            UpdateOrderEvent(order, cart.editingOrderId!),
+          );
+    } else {
+      context.read<OrderBloc>().add(AddOrderEvent(order));
+    }
   }
 
   @override
@@ -59,9 +82,13 @@ class CartScreen extends StatelessWidget {
         elevation: 0,
         centerTitle: true,
         foregroundColor: AppColors.textDark,
-        title: const Text(
-          'My Cart',
-          style: TextStyle(fontWeight: FontWeight.w700),
+        // title follows the mode
+        title: BlocBuilder<CartBloc, CartAdd>(
+          buildWhen: (old, current) => old.isEditing != current.isEditing,
+          builder: (context, cart) => Text(
+            cart.isEditing ? 'Edit Order' : 'My Cart',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
@@ -69,17 +96,29 @@ class CartScreen extends StatelessWidget {
         ),
         actions: [
           BlocBuilder<CartBloc, CartAdd>(
-            // buildWhen: (old, current) => old.isEmpty != current.isEmpty,
-            buildWhen: (old, current) => old.isEmpty != current.isEmpty,
-            builder: (context, cart) => cart.carts.isEmpty
-                ? const SizedBox.shrink()
-                : TextButton(
-                    onPressed: () => _confirmClear(context),
-                    child: const Text(
-                      'Clear',
-                      style: TextStyle(color: AppColors.orange),
-                    ),
+            buildWhen: (old, current) =>
+                old.isEmpty != current.isEmpty ||
+                old.isEditing != current.isEditing,
+            builder: (context, cart) {
+              if (cart.isEditing) {
+                return TextButton(
+                  onPressed: () => _cancelEdit(context),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(color: AppColors.orange),
                   ),
+                );
+              }
+              return cart.carts.isEmpty
+                  ? const SizedBox.shrink()
+                  : TextButton(
+                      onPressed: () => _confirmClear(context),
+                      child: const Text(
+                        'Clear',
+                        style: TextStyle(color: AppColors.orange),
+                      ),
+                    );
+            },
           ),
         ],
       ),
@@ -96,11 +135,11 @@ class CartScreen extends StatelessWidget {
               return CartItemTile(
                 item: item,
                 onIncrease: () => context.read<CartBloc>().add(
-                  AddCart(product: item.product, quantity: 1),
-                ),
+                      AddCart(product: item.product, quantity: 1),
+                    ),
                 onDecrease: () => context.read<CartBloc>().add(
-                  RemoveCart(product: item.product),
-                ),
+                      RemoveCart(product: item.product),
+                    ),
               );
             },
           );
@@ -174,42 +213,51 @@ class CartScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   BlocConsumer<OrderBloc, OrderState>(
-                    listener:(context,state){
-                        if(state is OrderSuccess)AppSnackBar.success('Order is Placed');
-                        if(state is OrderFailuer)AppSnackBar.error(state.message);
+                    listener: (context, state) {
+                      if (state is OrderSuccess) {
+                        // read BEFORE clearing: after ClearCart the edit mode is gone
+                        final wasEditing =
+                            context.read<CartBloc>().state.isEditing;
+
+                        AppSnackBar.success(
+                          wasEditing ? 'Order updated' : 'Order is Placed',
+                        );
+                         context.read<CartBloc>().add(const ClearCart());
+
+                        // after an edit, return to the orders list
+                        if (wasEditing) Get.back();
+                      } else if (state is OrderFailuer) {
+                        AppSnackBar.error(state.message);
+                      }
                     },
                     builder: (context, state) {
-                      final order = OrderModel(
-                        orderId: generateOrderId(),
-                        totalAmount: cart.totalPrice,
-                        itemList: cart.carts
-                            .map(
-                              (c) => OrderItemModel(
-                                productId: c.product.id ?? '',
-                                productName: c.product.productName,
-                                price: c.price,
-                                quantity: c.quantity,
-                              ),
-                            )
-                            .toList(),
-                        status: 'process',
-                      );
+                      final loading = state is OrderLoading;
+
                       return SizedBox(
                         width: double.infinity,
                         height: 54,
                         child: ElevatedButton(
-                          onPressed: () => _placeOrder(context, order),
+                          // disabled while loading: a double tap cannot send twice
+                          onPressed:
+                              loading ? null : () => _placeOrder(context, cart),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.orange,
                             foregroundColor: Colors.white,
+                            disabledBackgroundColor:
+                                AppColors.orange.withValues(alpha: 0.6),
+                            disabledForegroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(16),
                             ),
                           ),
                           child: Text(
-                            (state is OrderLoading) ? 'Loading..' : 'Place Order',
-                            style: TextStyle(
+                            loading
+                                ? 'Loading..'
+                                : cart.isEditing
+                                    ? 'Update Order'
+                                    : 'Place Order',
+                            style: const TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
                             ),
@@ -289,4 +337,3 @@ class _EmptyCart extends StatelessWidget {
     );
   }
 }
-

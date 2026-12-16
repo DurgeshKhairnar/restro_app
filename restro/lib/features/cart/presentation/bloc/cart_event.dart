@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:restro/features/cart/data/model/cartModel.dart';
 import 'package:restro/features/inventory/products/data/model/product_model.dart';
 
 class CartEvent extends Equatable{
@@ -24,6 +25,15 @@ class RemoveCart extends CartEvent{
 
   @override
   List<Object?> get props => [product,quantity];
+}
+
+class EditOrder extends CartEvent {
+  final String orderId;            // OrderModel.id (Mongo _id)
+  final List<CartModel> carts;
+  const EditOrder(this.orderId, this.carts);
+
+  @override
+  List<Object?> get props => [orderId, carts];
 }
 
 class ClearCart extends CartEvent {

@@ -1,29 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:restro/core/constants/app_colors.dart';
-import 'package:restro/core/routes/app_routes.dart';
+import 'package:restro/features/inventory/products/presentation/widget/add_productButton.dart';
 import 'package:restro/features/menu/presentation/widgets/order_product_card.dart';
 import 'package:restro/features/orders/auth/data/model/OrderModel.dart';
 import 'package:restro/features/orders/auth/presentation/pages/orderBadge.dart';
 
-
 class OrderCard extends StatelessWidget {
   final OrderModel order;
   final VoidCallback onTap;
+  final VoidCallback checkIn;
   final VoidCallback? edit;
 
-  const OrderCard({super.key, required this.order, required this.onTap , this.edit});
+  const OrderCard({
+    super.key,
+    required this.order,
+    required this.onTap,
+    required this.checkIn,
+    this.edit,
+  });
 
   static const _previewCount = 2;
 
   @override
   Widget build(BuildContext context) {
-    final totalQuantity = order.itemList.fold<int>(0, (sum,i) => sum + i.quantity);
+    final totalQuantity = order.itemList.fold<int>(
+      0,
+      (sum, i) => sum + i.quantity,
+    );
     final shown = order.itemList.take(_previewCount).toList();
     final hidden = order.itemList.length - shown.length;
-    final date = DateFormat('dd MMM yyyy, hh:mm a')
-        .format(DateTime.parse(order.createdAt).toLocal());
+    final date = DateFormat(
+      'dd MMM yyyy, hh:mm a',
+    ).format(DateTime.parse(order.createdAt).toLocal());
 
     return InkWell(
       onTap: onTap,
@@ -60,17 +69,24 @@ class OrderCard extends StatelessWidget {
                       ),
                       if (date.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(date,
-                            style: const TextStyle(
-                                fontSize: 12, color: AppColors.textGrey)),
+                        Text(
+                          date,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.textGrey,
+                          ),
+                        ),
                       ],
                     ],
                   ),
                 ),
                 OrderStatusBadge(status: order.status),
-                IconButton(icon: Icon(Icons.edit,color: Colors.blue,),
-                onPressed:edit
-                )
+                if(order.status != 'check-In')
+                  IconButton(
+                  icon: Icon(Icons.edit, color: Colors.blue),
+                  onPressed: edit,
+                ),
+                
               ],
             ),
             const Padding(
@@ -88,12 +104,18 @@ class OrderCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 14, color: AppColors.textDark),
+                          fontSize: 14,
+                          color: AppColors.textDark,
+                        ),
                       ),
                     ),
-                    Text(formatRupee(item.total),
-                        style: const TextStyle(
-                            fontSize: 14, color: AppColors.textGrey)),
+                    Text(
+                      formatRupee(item.total),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppColors.textGrey,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -113,11 +135,12 @@ class OrderCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                
                 Text(
                   '$totalQuantity',
                   style: const TextStyle(
-                      fontSize: 14, color: AppColors.textGrey),
+                    fontSize: 14,
+                    color: AppColors.textGrey,
+                  ),
                 ),
                 Text(
                   formatRupee(order.totalAmount),
@@ -129,6 +152,12 @@ class OrderCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            if (order.status.toLowerCase() == 'process')
+              AddProductButton(
+                text:order.status.toUpperCase(),
+                onPressed:checkIn
+              )
           ],
         ),
       ),

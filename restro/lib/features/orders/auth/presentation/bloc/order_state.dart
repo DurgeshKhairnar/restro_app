@@ -15,6 +15,10 @@ class OrderLoading extends OrderState{}
 
 class OrderSuccess extends OrderState{}
 
+class OrderUpdate extends OrderState{}
+
+class OrderChackIn extends OrderState{}
+
 class OrderFetch extends OrderState{
  final List<OrderModel> orders;
  const OrderFetch(this.orders);

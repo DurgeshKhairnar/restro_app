@@ -6,12 +6,16 @@ double _toDouble(dynamic value) =>
 class OrderItemModel extends Equatable {
   final String productId;
   final String productName;
+  final String productImage;
+  final String categoryName;
   final double price;
   final int quantity;
 
   const OrderItemModel({
     required this.productId,
     required this.productName,
+    required this.productImage,
+    required this.categoryName,
     required this.price,
     required this.quantity,
   });
@@ -30,6 +34,8 @@ class OrderItemModel extends Equatable {
       productId: (product['_id'] ?? json['productId'] ?? '').toString(),
       productName:
           (product['productName'] ?? json['productName'] ?? '').toString(),
+      productImage :(product['productImage'] ?? json['productImage'] ?? '').toString(),
+      categoryName:(product['categoryName'] ?? json['categoryName'] ?? '').toString(),
       price: _toDouble(json['price'] ?? product['price']),
       quantity: (json['quantity'] as num?)?.toInt() ?? 0,
     );
@@ -38,6 +44,8 @@ class OrderItemModel extends Equatable {
   Map<String, dynamic> toMap() => {
         'productId': productId,
         'productName':productName,
+        'productImage':productImage,
+        'categoryName':categoryName,
         'price':price,
         'quantity': quantity,
       };
@@ -47,6 +55,7 @@ class OrderItemModel extends Equatable {
 }
 
 class OrderModel extends Equatable {
+  final String? id;
   final String orderId;
   final double totalAmount;
   final List<OrderItemModel> itemList;
@@ -54,6 +63,7 @@ class OrderModel extends Equatable {
   final String createdAt;
 
   const OrderModel({
+     this.id,
     required this.orderId,
     required this.totalAmount,
     required this.itemList,
@@ -65,6 +75,7 @@ class OrderModel extends Equatable {
     final rawItems = json['itemList'] ?? json['items'];
 
     return OrderModel(
+      id:json['_id'].toString(),
       orderId: (json['orderId'] ?? json['_id'] ?? '').toString(),
       totalAmount: _toDouble(json['totalAmount']),
       itemList: rawItems is List
@@ -87,5 +98,5 @@ class OrderModel extends Equatable {
       };
 
   @override
-  List<Object?> get props => [orderId, totalAmount, itemList, status];
+  List<Object?> get props => [id,orderId, totalAmount, itemList, status];
 }

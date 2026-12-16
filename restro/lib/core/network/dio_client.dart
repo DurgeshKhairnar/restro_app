@@ -29,4 +29,7 @@ class DioClient{
     Future<Response> put({required String path,required dynamic data}) 
   => dio.put(path,data:data);
 
+    Future<Response> patch({required String path,required dynamic data}) 
+  => dio.patch(path,data:data);
+
 }

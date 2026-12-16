@@ -1,4 +1,6 @@
 
+import 'dart:developer';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restro/features/cart/data/model/cartModel.dart';
 import 'package:restro/features/cart/presentation/bloc/cart_event.dart';
@@ -16,7 +18,7 @@ class CartBloc extends Bloc<CartEvent,CartAdd>{
         }else{
           items[i] = items[i].copyWith(quantity:items[i].quantity + event.quantity);
         }
-        emit(CartAdd(items));
+        emit(state.copyWith(carts:items));
       });
 
        on<RemoveCart>((event,emit){
@@ -30,8 +32,13 @@ class CartBloc extends Bloc<CartEvent,CartAdd>{
           items[i] = items[i].copyWith(quantity:items[i].quantity - 1);
         }
         
-        emit(CartAdd(items));
+        emit(state.copyWith(carts:items));
       });
+
+        on<EditOrder>((event, emit) {
+        log('id = ${event.orderId}');
+       emit(CartAdd(carts: event.carts, editingOrderId: event.orderId));
+    });
 
       on<ClearCart>((event, emit) => emit(const  CartAdd()));
     }

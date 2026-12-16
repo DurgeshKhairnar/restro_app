@@ -18,9 +18,12 @@ class CartSuccess extends CartState{}
 class CartAdd extends CartState{
   final List<CartModel> carts;
 
-  const CartAdd([this.carts = const[]]);
+  final String? editingOrderId;
 
-  bool get isEditing => false;
+
+  const CartAdd({this.carts = const[] , this.editingOrderId});
+
+ bool get isEditing => editingOrderId != null;
 
   bool get isEmpty => carts.isEmpty;
   bool get isNotEmpty => carts.isNotEmpty;
@@ -40,6 +43,12 @@ double get totalPrice => carts.fold<double>(
   /// same as totalPrice, kept so your existing cart.total() calls still work
   double total() => totalPrice;
 
+    CartAdd copyWith({List<CartModel>? carts, String? editingOrderId}) =>
+      CartAdd(
+        carts: carts ?? this.carts,
+        editingOrderId: editingOrderId ?? this.editingOrderId,
+      );
+
  int quantityOf(String? productId) {
     final i = carts.indexWhere((c) => c.product.id == productId);
     return i == -1 ? 0 : carts[i].quantity;
@@ -47,5 +56,7 @@ double get totalPrice => carts.fold<double>(
     @override
     List<Object> get props => [carts];
 }
+
+
 
 
