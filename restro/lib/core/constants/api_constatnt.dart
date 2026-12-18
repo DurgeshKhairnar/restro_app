@@ -1,6 +1,6 @@
 
 class ApiConstant{
-  static const baseUrl = 'http://localhost:3000/api';
+  static const baseUrl = 'https://restrobackend-production.up.railway.app/api';
 
   static const signup = '/registerUser';
   static const login = '/loginUser';

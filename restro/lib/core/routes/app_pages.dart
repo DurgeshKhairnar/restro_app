@@ -12,6 +12,7 @@ import 'package:restro/features/inventory/pages/add_productscreen.dart';
 import 'package:restro/features/inventory/pages/inventory_screen.dart';
 import 'package:restro/features/menu/presentation/pages/menu_page.dart';
 import 'package:restro/features/orders/auth/presentation/pages/order_screen.dart';
+import 'package:restro/features/tables/presentation/page/tables.dart';
 import 'package:restro/navigation/navigation_page.dart';
 
 class AppPages{
@@ -59,6 +60,10 @@ class AppPages{
       GetPage(
         name: Routes.order,
         page:() =>  OrdersScreen()
+      ),
+      GetPage(
+        name: Routes.table_screen,
+        page:() =>  TableScreen()
       )
   ];
 }

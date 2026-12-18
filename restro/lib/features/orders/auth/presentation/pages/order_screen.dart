@@ -1,4 +1,3 @@
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +47,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
         .firstWhere((s) => s is OrderFetch || s is OrderFailuer)
         .timeout(const Duration(seconds: 12), onTimeout: () => bloc.state);
   }
+
+  void _load() => context.read<OrderBloc>().add(GetOrderEvent());
 
   Future<void> _changeStatus(OrderModel order)async{
     context.read<OrderBloc>().add(ChangeStatustOrderEvent(order.id!));
@@ -125,9 +126,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
   Widget _body() {
     return BlocConsumer<OrderBloc, OrderState>(
       listener:(context, state){
-          if(state is OrderChackIn) AppSnackBar.success('Order is Completed');
+          if(state is OrderChackIn){
+              AppSnackBar.success('Order is Completed');
+              _load(); 
+          };
           if(state is OrderFailuer) AppSnackBar.success(state.message);
       },
+       buildWhen: (old, current) => current is OrderFetch || current is OrderFailuer,
       builder: (context, state) {
         if (state is OrderFetch) {
            final orders = _filtered(state.orders);

@@ -96,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 14),
                 quickActions(
                   onAddProduct: () => Get.toNamed(Routes.inventory),
-                  onBookTable: () {},
+                  onBookTable: ()  => Get.toNamed(Routes.table_screen),
                   onViewOrders: () {},
                   onManageMenu: () => Get.toNamed(Routes.menu),
                 ),

@@ -16,6 +16,8 @@ class Routes{
   static const cart = '/cart';
 
   static const order = '/order';
+
+   static const table_screen = '/table_screen';
  
 
 }
