@@ -27,7 +27,7 @@ AppException handleError(Object error) {
         final msg = (data['message'] ?? data['error'] ?? data['msg'])?.toString();
         if (msg != null && msg.trim().isNotEmpty) return AppException(msg);
       }
-
+      log('status code = ${response.statusCode}');
       switch (response.statusCode) {
         case 400:
           return AppException('Invalid data. Please check and try again.');

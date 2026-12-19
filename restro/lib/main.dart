@@ -22,6 +22,10 @@ import 'package:restro/features/orders/auth/data/datasources/orderDataSource.dar
 import 'package:restro/features/orders/auth/data/repository/orderRepositry.dart';
 import 'package:restro/features/orders/auth/presentation/bloc/order_bloc.dart';
 import 'package:restro/features/orders/auth/presentation/bloc/order_event.dart';
+import 'package:restro/features/tables/data/datasource/tableDataSource.dart';
+import 'package:restro/features/tables/data/repository/table_repo.dart';
+import 'package:restro/features/tables/presentation/bloc/table_bloc.dart';
+import 'package:restro/features/tables/presentation/bloc/table_event.dart';
 
 void main() async{
     WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +36,7 @@ void main() async{
   final productRepo = ProductRepository(ProductDataSource(dioClient));
   final categoryRepo = CategoryRepository(CategoryDataSource(dioClient));
   final orderRepo = OrderRepositry(OrderDataSource(dioClient));
+  final tableRepo = TableRepository(TableDataSource(dioClient));
   
 
   runApp(MultiBlocProvider(
@@ -43,6 +48,7 @@ void main() async{
       BlocProvider(create:(_) => CategoryBloc(categoryRepo)..add(FetchCategory())),
       BlocProvider(create:(_) => CartBloc()),
       BlocProvider(create:(_) => OrderBloc(orderRepo)..add(GetOrderEvent())),
+      BlocProvider(create:(_) => TableBloc(tableRepo)..add(FetchTableEvent())),
     ],
     child: MyApp(initailRoutes: token != null ? Routes.navigation : Routes.signin),));  
 }

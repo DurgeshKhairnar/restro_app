@@ -129,7 +129,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
           if(state is OrderChackIn){
               AppSnackBar.success('Order is Completed');
               _load(); 
-          };
+          }
           if(state is OrderFailuer) AppSnackBar.success(state.message);
       },
        buildWhen: (old, current) => current is OrderFetch || current is OrderFailuer,

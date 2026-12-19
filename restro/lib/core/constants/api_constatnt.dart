@@ -24,4 +24,9 @@ class ApiConstant{
   static const updateOrder = '/updateOrder/';
   static const updateStatus = '/check-InOrders/';
 
+  //tables
+  static const createTable = '/createTable';
+  static const getTable = '/getTables';
+
+
 }

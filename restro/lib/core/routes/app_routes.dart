@@ -18,6 +18,7 @@ class Routes{
   static const order = '/order';
 
    static const table_screen = '/table_screen';
+   static const add_table = '/add_screen';
  
 
 }
